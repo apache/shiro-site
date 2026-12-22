@@ -140,6 +140,7 @@ Operators should:
 * Avoid exposing application containers directly to untrusted networks unless host and port validation is enforced at the container boundary.
 * Where available, configure explicit host and port settings for features that reconstruct absolute URLs or resend requests.
 * Overwrite or strip any client-supplied `X-Forwarded-Proto` header at the proxy. Shiro's Jakarta EE module honors it for `HttpServletRequest.isSecure()` and related behavior. See link:jakarta-ee.html[Jakarta EE] for the 3.0.2 option to disable the header.
+* Make sure the container knows when a request came in over HTTPS. Shiro adds the `Secure` attribute to the session and RememberMe cookies only when `HttpServletRequest.isSecure()` is true. If your proxy terminates TLS and the container sees plain HTTP, the cookies go out without `Secure`.
 * Do not use `PortFilter` for access control. It only redirects by comparing the configured port to the container's `getServerPort()`, which is usually derived from the `Host` header. Use network-level controls to protect internal-only listeners. In Shiro 3.0.2+, the optional `useLocalPort` setting compares the local listener port instead, but keep it disabled behind proxies and treat request-derived scheme/host/port values as untrusted unless your deployment boundary guarantees them.
 
 == Version Discovery
