@@ -630,6 +630,9 @@ Operators should implement these controls at the application or infrastructure l
 <p>Overwrite or strip any client-supplied <code>X-Forwarded-Proto</code> header at the proxy. Shiro&#8217;s Jakarta EE module honors it for <code>HttpServletRequest.isSecure()</code> and related behavior. See <a href="jakarta-ee.html">Jakarta EE</a> for the 3.0.2 option to disable the header.</p>
 </li>
 <li>
+<p>Make sure the container knows when a request came in over HTTPS. Shiro adds the <code>Secure</code> attribute to the session and RememberMe cookies only when <code>HttpServletRequest.isSecure()</code> is true. If your proxy terminates TLS and the container sees plain HTTP, the cookies go out without <code>Secure</code>.</p>
+</li>
+<li>
 <p>Do not use <code>PortFilter</code> for access control. It only redirects by comparing the configured port to the container&#8217;s <code>getServerPort()</code>, which is usually derived from the <code>Host</code> header. Use network-level controls to protect internal-only listeners. In Shiro 3.0.2+, the optional <code>useLocalPort</code> setting compares the local listener port instead, but keep it disabled behind proxies and treat request-derived scheme/host/port values as untrusted unless your deployment boundary guarantees them.</p>
 </li>
 </ul>

@@ -920,9 +920,9 @@ subject.isRemembered();</code></pre>
 </li>
 <li>
 <p><strong>Browser cookie issues</strong>: Ensure the browser accepts cookies and that there are no domain/path mismatches.
-By default, Session and Shiro&#8217;s Remember Me cookie is HTTP-only and secure. If you&#8217;re testing in a non-HTTPS environment, you may need to adjust the secure flag for testing purposes.
-You can use system property to control this behavior. Set <code>org.apache.shiro.cookie.secure.disabled</code> to <code>true</code> to disable the secure flag on the session and Remember Me cookies for testing.
-You can also configure this in your <code>shiro.ini</code>:</p>
+The session and Remember Me cookies are HTTP-only and secure by default. Shiro leaves the <code>Secure</code> attribute off when the request is plain HTTP, so local testing without HTTPS works as is.
+If the cookies are missing <code>Secure</code> in production, your proxy is probably terminating TLS without telling the container. Configure the proxy and container to pass the scheme along.
+To turn the secure flag off completely, set the <code>org.apache.shiro.cookie.secure.disabled</code> system property to <code>true</code> or use <code>shiro.ini</code>:</p>
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[main]
