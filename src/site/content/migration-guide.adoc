@@ -232,6 +232,15 @@ filterChainResolver.allowAccessByDefault = true
 shiro.allowAccessByDefault = true
 ----
 
+*Guice (`ShiroWebModule`, Shiro 3.1 and later):*
+[source,java]
+----
+@Override
+public boolean isAllowAccessByDefault() {
+    return true;
+}
+----
+
 This setting should only be enabled if your application genuinely relies on the previous behavior and you have verified that all sensitive endpoints are explicitly protected.
 
 [#case-insensitive-matching]

@@ -94,6 +94,8 @@ By default, the `EnvironmentLoaderListener` will create an `IniWebEnvironment` i
 
 This allows you to customize how a configuration format is parsed and represented as a `WebEnvironment` instance. You could subclass the existing `IniWebEnvironment` for custom behavior, or support different configuration formats entirely. For example, if someone wanted to configure Shiro in XML instead of INI, they could create an XML-based implementation, e.g. `com.foo.bar.shiro.XmlWebEnvironment`.
 
+If the parameter is not set, Shiro looks for a `WebEnvironment` implementation registered with the Java `ServiceLoader` before falling back to `IniWebEnvironment`. Finding more than one is an error.
+
 [#custom_configuration_locations]
 ===== Custom Configuration Locations
 
@@ -756,6 +758,33 @@ securityManager.rememberMeManager.cookie.maxAge = blah
 ----
 
 See the link:static/current/apidocs/shiro-web/org/apache/shiro/web/mgt/CookieRememberMeManager.html[`CookieRememberMeManager`] and the supporting link:static/current/apidocs/shiro-web/org/apache/shiro/web/servlet/SimpleCookie.html[`SimpleCookie`] JavaDoc for configuration properties.
+
+[#remember_me_allowed_classes]
+=== Restricting deserialized classes
+
+The `rememberMe` cookie holds the serialized and encrypted principals of the user. Since Shiro 3.0.1, the default `RememberMeManager` reads it with a https://openjdk.org/jeps/290[JEP 290] deserialization filter that limits the depth, array size, reference count and size of the payload. This filter does not restrict which classes are deserialized, because principal types are defined by the application.
+
+As of Shiro 3.1, you can add a class allow-list by naming your principal classes, separated by commas:
+
+[source,ini]
+----
+[main]
+...
+securityManager.rememberMeManager.allowedPrincipalClasses = com.example.MyPrincipal, com.example.MyRole
+----
+
+The classes Shiro itself serializes, common JDK value types such as `String`, `Long` and `UUID`, and the standard collections are always allowed. Every other class is rejected, so list each application class that is part of the serialized principals, including serializable superclasses and referenced objects. Arrays are matched by their element type. The resource limits still apply.
+
+When a class is rejected, Shiro logs a warning that names it, and the remembered identity is discarded. Use the warning to complete the list.
+
+The setting only changes the filter that Shiro installed on its default serializer. If you set your own filter or your own serializer, Shiro leaves it alone. A custom serializer gets no filter from Shiro, so give it one:
+
+[source,java]
+----
+DefaultSerializer<RememberedIdentity> serializer = new DefaultSerializer<>();
+serializer.setObjectInputFilter(AbstractRememberMeManager.createObjectInputFilter("com.example.MyPrincipal"));
+rememberMeManager.setSerializer(serializer);
+----
 
 === Custom `RememberMeManager`
 

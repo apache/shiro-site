@@ -227,6 +227,9 @@ Before Shiro 3.1, a bug reversed the `[urls]` matching order, so the rules of th
 
 ==== Custom WebEnvironment class
 Custom class is supported, provided it's inherited from `org.apache.shiro.ee.listeners.IniEnvironment` or has the same functionality.
+Specify it with the `shiroEnvironmentClass` context parameter, as described in link:web.html#custom_webenvironment_class[Web Configuration].
+
+As of Shiro 3.1, the module ignores `WebEnvironment` implementations registered with the Java `ServiceLoader`, such as the one from buji-pac4j. Before, such an environment replaced the module's own and silently turned off CDI bean lookup, form replay and the cipher key supplier. To use one anyway, name it in `shiroEnvironmentClass` or disable the module with `org.apache.shiro.ee.disabled`.
 
 ==== Enhanced SSL filter
 By default, Shiro enforces a specific ssl port number where the requests go to. However, if the application is behind a load balancer or a proxy (such as haproxy or nginx), the ports may be different for different instances.
@@ -343,6 +346,12 @@ fallbackType = useFallback
 authc.loginFallbackType = $fallbackType
 authc.logoutFallbackType = $fallbackType
 ----
+The fallback page after login is the `successUrl` of the authentication filter, which is the root page (`/`) by default.
+[source,properties]
+----
+authc.successUrl = /home.xhtml
+----
+The fallback page after logout is the `redirectUrl` of the logout filter.
 
 [#form_resubmit]
 ==== Automatic form data saving and replay after session expiry
@@ -498,6 +507,7 @@ Logout can be specified via shiro.ini, without having any additional pages or co
 ----
 <h:outputLink value="#{request.contextPath}/shiro/auth/logout">Logout</h:outputLink>
 ----
+To log out with POST requests only, set `logout.postOnlyLogout = true` in shiro.ini and use a form instead of a link.
 
 ==== Jakarta Faces variables and actions
 Below are actions and variables available within Facelets.

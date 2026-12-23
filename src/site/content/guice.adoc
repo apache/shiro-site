@@ -138,6 +138,8 @@ In the previous code, we have bound an `IniRealm` and setup four filter chains. 
 /** = authcBasic
 ----
 
+NOTE: As of Shiro 3.1, requests that match no filter chain are link:migration-guide.html#deny-by-default[denied by default].
+
 In shiro-guice, the filter names are Guice keys. All the default Shiro filters are available as constants, but you are not limited to those. In order to use a custom filter in a filter chain, you would do
 
 [source,java]

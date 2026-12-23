@@ -12,6 +12,38 @@ For AspectJ, you can review our https://github.com/apache/shiro/tree/main/sample
 
 For Spring, you can look into our link:/spring-framework.html[Spring Integration] documentation.
 
+For Guice, you can look into our link:/guice.html[Guice Integration] documentation.
+
+For Jakarta EE and CDI, you can look into our link:/jakarta-ee.html[Jakarta EE Integration] documentation.
+
+[#aspectj]
+== AspectJ
+
+Add the `shiro-aspectj` module to your project and weave its aspects into your code, at compile time or at load time.
+
+NOTE: As of Shiro 3.1, the module also recognizes annotations declared on interfaces and superclasses, and in composed annotations.
+
+To find inherited annotations, Shiro checks every woven method. Weave only the code that needs it. With compile-time weaving, weave only the modules that use the annotations. With load-time weaving, limit the scope in `META-INF/aop.xml`:
+
+[source,xml]
+----
+<aspectj>
+    <weaver>
+        <include within="com.mycompany..*"/>
+    </weaver>
+</aspectj>
+----
+
+=== Jakarta EE Security Annotations (JSR-250)
+
+As of Shiro 3.1, `shiro-aspectj` also enforces `@RolesAllowed`, `@PermitAll` and `@DenyAll`, with the same rules as Shiro's own annotations. This is enabled when `jakarta.annotation-api` is on the classpath.
+
+[source,java]
+----
+@RolesAllowed("admin")
+public void deleteAccount(String id) { ... }
+----
+
 == Shiro's Java Annotations.
 
 Once you have AOP enabled in our application, you can use Shiro's set of annotations found in the link:/java-annotations-list.html[Java Annotations List]
