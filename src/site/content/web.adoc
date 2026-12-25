@@ -759,6 +759,27 @@ securityManager.rememberMeManager.cookie.maxAge = blah
 
 See the link:static/current/apidocs/shiro-web/org/apache/shiro/web/mgt/CookieRememberMeManager.html[`CookieRememberMeManager`] and the supporting link:static/current/apidocs/shiro-web/org/apache/shiro/web/servlet/SimpleCookie.html[`SimpleCookie`] JavaDoc for configuration properties.
 
+[#remember_me_validity]
+=== Server-side validity
+
+Shiro also checks how old a `rememberMe` cookie is on the server, so a leaked cookie stops working once it expires.
+By default the cookie's `maxAge` is used for this. A session cookie (`maxAge = -1`) has no lifetime of its own, so it is valid for one year on the server.
+
+Since Shiro 3.1, `rememberMeValiditySeconds` sets the server-side lifetime separately from the browser cookie's `maxAge`. For example, in shiro.ini:
+
+[source,ini]
+----
+[main]
+...
+
+# keep the cookie until the browser closes, and accept it for at most 14 days
+securityManager.rememberMeManager.cookie.maxAge = -1
+securityManager.rememberMeManager.rememberMeValiditySeconds = 1209600
+...
+----
+
+A value `-1` turns the server-side check off.  In Spring and Spring Boot applications the property is `shiro.rememberMeManager.validitySeconds`.
+
 [#remember_me_allowed_classes]
 === Restricting deserialized classes
 
