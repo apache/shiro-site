@@ -576,6 +576,17 @@ filterChainResolver.allowAccessByDefault = true</code></pre>
 </div>
 </div>
 <div class="paragraph">
+<p><strong>Guice (<code>ShiroWebModule</code>, Shiro 3.1 and later):</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Override
+public boolean isAllowAccessByDefault() {
+    return true;
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
 <p>This setting should only be enabled if your application genuinely relies on the previous behavior and you have verified that all sensitive endpoints are explicitly protected.</p>
 </div>
 </div>

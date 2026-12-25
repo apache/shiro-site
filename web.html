@@ -302,6 +302,8 @@
 <li><a href="#programmatic_support">Programmatic Support</a></li>
 <li><a href="#form_based_login">Form-based Login</a></li>
 <li><a href="#cookie_configuration">Cookie configuration</a></li>
+<li><a href="#remember_me_validity">Server-side validity</a></li>
+<li><a href="#remember_me_allowed_classes">Restricting deserialized classes</a></li>
 <li><a href="#custom_remembermemanager">Custom <code>RememberMeManager</code></a></li>
 </ul>
 </li>
@@ -447,6 +449,9 @@
 </div>
 <div class="paragraph">
 <p>This allows you to customize how a configuration format is parsed and represented as a <code>WebEnvironment</code> instance. You could subclass the existing <code>IniWebEnvironment</code> for custom behavior, or support different configuration formats entirely. For example, if someone wanted to configure Shiro in XML instead of INI, they could create an XML-based implementation, e.g. <code>com.foo.bar.shiro.XmlWebEnvironment</code>.</p>
+</div>
+<div class="paragraph">
+<p>If the parameter is not set, Shiro looks for a <code>WebEnvironment</code> implementation registered with the Java <code>ServiceLoader</code> before falling back to <code>IniWebEnvironment</code>. Finding more than one is an error.</p>
 </div>
 </div>
 <div class="sect4">
@@ -868,8 +873,16 @@ authc.loginUrl = /login.jsp
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="static/current/apidocs/shiro-web/org/apache/shiro/web/filter/InvalidRequestFilter.html">org.apache.shiro.web.filter.InvalidRequestFilter</a></p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ip</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="static/current/apidocs/shiro-web/org/apache/shiro/web/filter/authz/IpFilter.html">org.apache.shiro.web.filter.authz.IpFilter</a></p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">logout</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="static/current/apidocs/shiro-web/org/apache/shiro/web/filter/authc/LogoutFilter.html">org.apache.shiro.web.filter.authc.LogoutFilter</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">noAccess</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="static/current/apidocs/shiro-web/org/apache/shiro/web/filter/authc/NoAccessFilter.html">org.apache.shiro.web.filter.authc.NoAccessFilter</a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">noSessionCreation</p></td>
@@ -1426,6 +1439,62 @@ securityManager.rememberMeManager.cookie.maxAge = blah
 </div>
 <div class="paragraph">
 <p>See the <a href="static/current/apidocs/shiro-web/org/apache/shiro/web/mgt/CookieRememberMeManager.html"><code>CookieRememberMeManager</code></a> and the supporting <a href="static/current/apidocs/shiro-web/org/apache/shiro/web/servlet/SimpleCookie.html"><code>SimpleCookie</code></a> JavaDoc for configuration properties.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="remember_me_validity">Server-side validity</h3>
+<div class="paragraph">
+<p>Shiro also checks how old a <code>rememberMe</code> cookie is on the server, so a leaked cookie stops working once it expires.
+By default the cookie&#8217;s <code>maxAge</code> is used for this. A session cookie (<code>maxAge = -1</code>) has no lifetime of its own, so it is valid for one year on the server.</p>
+</div>
+<div class="paragraph">
+<p>Since Shiro 3.1, <code>rememberMeValiditySeconds</code> sets the server-side lifetime separately from the browser cookie&#8217;s <code>maxAge</code>. For example, in shiro.ini:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[main]
+...
+
+# keep the cookie until the browser closes, and accept it for at most 14 days
+securityManager.rememberMeManager.cookie.maxAge = -1
+securityManager.rememberMeManager.rememberMeValiditySeconds = 1209600
+...</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A value <code>-1</code> turns the server-side check off.  In Spring and Spring Boot applications the property is <code>shiro.rememberMeManager.validitySeconds</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="remember_me_allowed_classes">Restricting deserialized classes</h3>
+<div class="paragraph">
+<p>The <code>rememberMe</code> cookie holds the serialized and encrypted principals of the user. Since Shiro 3.0.1, the default <code>RememberMeManager</code> reads it with a <a href="https://openjdk.org/jeps/290">JEP 290</a> deserialization filter that limits the depth, array size, reference count and size of the payload. This filter does not restrict which classes are deserialized, because principal types are defined by the application.</p>
+</div>
+<div class="paragraph">
+<p>As of Shiro 3.1, you can add a class allow-list by naming your principal classes, separated by commas:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[main]
+...
+securityManager.rememberMeManager.allowedPrincipalClasses = com.example.MyPrincipal, com.example.MyRole</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The classes Shiro itself serializes, common JDK value types such as <code>String</code>, <code>Long</code> and <code>UUID</code>, and the standard collections are always allowed. Every other class is rejected, so list each application class that is part of the serialized principals, including serializable superclasses and referenced objects. Arrays are matched by their element type. The resource limits still apply.</p>
+</div>
+<div class="paragraph">
+<p>When a class is rejected, Shiro logs a warning that names it, and the remembered identity is discarded. Use the warning to complete the list.</p>
+</div>
+<div class="paragraph">
+<p>The setting only changes the filter that Shiro installed on its default serializer. If you set your own filter or your own serializer, Shiro leaves it alone. A custom serializer gets no filter from Shiro, so give it one:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">DefaultSerializer&lt;RememberedIdentity&gt; serializer = new DefaultSerializer&lt;&gt;();
+serializer.setObjectInputFilter(AbstractRememberMeManager.createObjectInputFilter("com.example.MyPrincipal"));
+rememberMeManager.setSerializer(serializer);</code></pre>
+</div>
 </div>
 </div>
 <div class="sect2">
