@@ -558,7 +558,8 @@ There are a few benefits to this default approach:
 
 [source,java]
 ----
-Serializable sessionId = //get from the inbound request or remote method invocation payload Subject requestSubject = new Subject.Builder().sessionId(sessionId).buildSubject();
+Serializable sessionId = // get from the inbound request or remote method invocation payload
+Subject requestSubject = new Subject.Builder().sessionId(sessionId).buildSubject();
 ----
 
 * Any 'RememberMe' identity found on an initial request can be persisted to the session upon first access. This ensures that the Subject's remembered identity can be saved across requests without needing to deserialize and decrypt it on _every_ request. For example, in a web application, there is no need to read an encrypted RememberMe cookie on every request if the identity is already known in the session. This can be a good performance enhancement.
