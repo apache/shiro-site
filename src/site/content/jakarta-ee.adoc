@@ -285,6 +285,8 @@ If this behavior is not desired, you can add the following property into `web.xm
 </context-param>
 ----
 
+NOTE: As of Shiro 3.1, only redirects that start with a single `/` are rewritten. Others, such as `home` or `//host/path` are left alone.
+
 ==== Using CDI Beans in shiro.ini
 Below is an example of using a CDI bean and assign its property to a variable in shiro.ini
 [source,java]
